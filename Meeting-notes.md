@@ -50,3 +50,35 @@ Short summary of current project status.
 ### TODOs
 1. Member 1: Write an action.
 2. ...
+
+
+# Meeting 31.10.2024
+
+**Participants**: 
+1. An Mai
+2. Khalikov Aleksandr
+3. Kwon Hyesoo
+4. Sivuoja Lauri
+
+## Summary of works
+1. Self-introduction.
+
+2. Decided time and method for the next sprint meeting.
+
+3. Decided to include a GUI in the project using SFML.
+
+4. Generally discussed how the project should go.
+
+
+## Challenges
+
+1. The initial vision for the project is a bit ambiguous.
+
+## Project status 
+1. Development not started yet.
+2. Project plan in development, 1st draft will be finished by 1.11
+
+### TODOs
+1. [all] Finish the project plan by midnight 1.11.
+
+2. Divide the workload for the project.
