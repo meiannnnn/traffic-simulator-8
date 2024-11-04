@@ -82,3 +82,22 @@ Short summary of current project status.
 1. [all] Finish the project plan by midnight 1.11.
 
 2. Divide the workload for the project.
+
+## First Sprint Meeting 4.11.2024 16.15 - 16.55
+
+**Participants**:
+1. An Mai
+2. Hyesoo Kwon
+3. Khalikov Aleksandr
+4. Sivuoja Lauri
+
+## Summary of work:
+1. Introduction of plan and issue board on git
+2. Discussed about the content of output file (.csv) for analysis tool
+
+## TODOs:
+1. Start creating small issues on git and equally assign them to each member.
+2. Configure CMake individually so that the project can run on all members' PC.
+3. Get around external libraries (SFML).
+4. Start hard-coding simple classes.
+5. Get around branching and merging on git.
