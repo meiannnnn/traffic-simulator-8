@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<City name="SampleCity">
+
+    <Nodes>
+
+        <Node id="n1" position="100,200" />
+
+        <Node id="n2" position="150,250" />
+
+        <Node id="n3" position="200,300" />
+
+    </Nodes>
+
+    <Roads>
+
+        <Road id="r1", startNode="n1" endNode="n2" lanes="2" />
+
+        <Road id="r2", startNode="n2" endNode="n3" lanes="2" />
+
+    </Roads>
+
+    <Buildings>
+
+        <ResidentialBuilding id="b1", type="Residential" capacity="100" position="110,210" >
+
+            <Residents>
+
+                <Person id = "p1" name="John" age="30" home="b1" work="b3" >
+
+                    <ScheduleTrips>
+                        
+                            <Trip start="8:00" end="9:00" startNode="n1" endNode="n2" />
+    
+                            <Trip start="12:00" end="13:00" startNode="n2" endNode="n3" />
+
+                    </ScheduleTrips>
+                
+                </Person>
+
+                <Person id = "p2" name="Jane" age="25" home="b1" work="b3" >
+
+                    <ScheduleTrips>
+                        
+                            <Trip start="8:00" end="9:00" startNode="n1" endNode="n2" />
+    
+                            <Trip start="12:00" end="13:00" startNode="n2" endNode="n3" />
+
+                    </ScheduleTrips>
+
+                </Person>
+
+            </Residents>
+        
+        </ResidentialBuilding>
+
+        <CommercialBuilding id="b2", type="Commercial" capacity="200" position="160,260" >
+
+            <Employees>
+
+                <Person id = "p3" name="Jack" age="35" home="b1" work="b3" >
+
+                    <ScheduleTrips>
+                        
+                            <Trip start="8:00" end="9:00" startNode="n1" endNode="n2" />
+    
+                            <Trip start="12:00" end="13:00" startNode="n2" endNode="n3" />
+
+                    </ScheduleTrips>
+                
+                </Person>
+
+                <Person id = "p4" name="Jill" age="40" home="b1" work="b3" >
+
+                    <ScheduleTrips>
+                        
+                            <Trip start="8:00" end="9:00" startNode="n1" endNode="n2" />
+    
+                            <Trip start="12:00" end="13:00" startNode="n2" endNode="n3" />
+
+                    </ScheduleTrips>
+
+                </Person>
+
+            </Employees>
+
+        </CommercialBuilding>
+
+        <IndustrialBuilding id="b3", type="Industrial" capacity="300" position="210,310" >
+
+            <Employees>
+
+                <Person id = "p5" name="Jim" age="45" home="b1" work="b3" >
+
+                    <ScheduleTrips>
+                        
+                            <Trip start="8:00" end="9:00" startNode="n1" endNode="n2" />
+    
+                            <Trip start="12:00" end="13:00" startNode="n2" endNode="n3" />
+
+                    </ScheduleTrips>
+                
+                </Person>
+
+                <Person id = "p6" name="Jenny" age="50" home="b1" work="b3" >
+
+                    <ScheduleTrips>
+                        
+                            <Trip start="8:00" end="9:00" startNode="n1" endNode="n2" />
+    
+                            <Trip start="12:00" end="13:00" startNode="n2" endNode="n3" />
+
+                    </ScheduleTrips>
+
+                </Person>
+
+            </Employees>
+
+        </IndustrialBuilding>
+
+    </Buildings>
+
+</City>
