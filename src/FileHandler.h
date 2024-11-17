@@ -49,7 +49,7 @@ class FileHandler {
         /**
          * @brief Function to parse <Person> from the XML file.
          * 
-         * @param person A pointer to the <Vehicles> in the XML file.
+         * @param person A pointer to the <Persons> in the XML file.
          * @param city A reference to the City object.
          * @return nothing.
          */
