@@ -47,13 +47,13 @@ class FileHandler {
         void parseBuildings(tinyxml2::XMLElement* buildings, City& city);
 
         /**
-         * @brief Function to parse <Vehicles> from the XML file.
+         * @brief Function to parse <Person> from the XML file.
          * 
-         * @param vehicles A pointer to the <Vehicles> in the XML file.
+         * @param person A pointer to the <Vehicles> in the XML file.
          * @param city A reference to the City object.
          * @return nothing.
          */
-        void parseVehicles(tinyxml2::XMLElement* vehicles, City& city);
+        void parsePerson(tinyxml2::XMLElement* person, City& city);
 };  
 
 #endif
