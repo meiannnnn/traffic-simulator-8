@@ -3,6 +3,8 @@
 
 #include <string>
 #include "tinyxml2.h"
+#include "Building.h"
+#include "Person.h"
 // #include "City.h" //Commented for now because there's no City.h yet
 
 class FileHandler {
