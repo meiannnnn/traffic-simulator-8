@@ -113,11 +113,18 @@ void FileHandler::parsePerson(XMLElement* person, City& city) {
     const char* id = person->Attribute("id");
     const char* name = person->Attribute("name");
     int age;
-    const Node* home = person->Attribute("home");
-    const Node* work = person->Attribute("work");
+    const char* home_id = person->Attribute("home");
+    const char* work_id = person->Attribute("work");
 
     if (id && name && person->QueryIntAttribute("age", &age) == XML_SUCCESS && home && work) {
-        city.addPerson(id, name, age, home, work);
+        Building* home = city.getBuilding(home_id);
+        Building* work = city.getBuilding(work_id);
+        if (!home || !work) {
+            std::cerr << "Cannot find home or work for this person." << std::endl;
+            return;
+        }	
+
+        auto new_person = std::make_shared<Person>(id, home, work, name, age);
 
         // Parse schedule trips
         XMLElement* trips = person->FirstChildElement("ScheduleTrips");
@@ -126,11 +133,16 @@ void FileHandler::parsePerson(XMLElement* person, City& city) {
             while (trip) {
                 const char* start_time = trip->Attribute("start");
                 const char* end_time = trip->Attribute("end");
-                const Node* start_node = trip->Attribute("startNode");
-                const Node* end_node = trip->Attribute("endNode");
+                const char* start_node_id = trip->Attribute("startNode");
+                const char* end_node_id = trip->Attribute("endNode");
+
+                Node* start_node = city.getNode(start_node_id);
+                Node* end_node = city.getNode(end_node_id);
 
                 if (start_time && end_time && start_node && end_node) {
-                    city.addTrip(id, start_time, end_time, start_node, end_node);
+                    Trip trip{start_node, end_node, start_time, end_time};
+                    new_person->addTrip(trip);
+
                 } else {
                     std::cerr << "Something (or everything) is missing." << std::endl;
                 }
@@ -138,6 +150,9 @@ void FileHandler::parsePerson(XMLElement* person, City& city) {
                 trip = trip->NextSiblingElement("Trip");
             }
         }
+
+        city.addPerson(new_person);
+        
     } else {
         std::cerr << "Something (or everything) is missing." << std::endl;
     }
