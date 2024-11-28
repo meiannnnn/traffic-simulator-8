@@ -3,15 +3,16 @@
 
 class Node {
 public:
-    Node(int id, int x, int y);
+    Node(int id, float x, float y);
+    Node(); // Default constructor
     int getId() const;
-    int getX() const;
-    int getY() const;
+    float getX() const;
+    float getY() const;
 
 private:
     int id;
-    int x;
-    int y;
+    float x;
+    float y;
 };
 
 #endif
