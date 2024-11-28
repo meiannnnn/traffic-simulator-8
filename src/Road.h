@@ -12,6 +12,7 @@ public:
     Node getEndNode() const;
     int getLanes() const;
     int getSpeedLimit() const;
+    float getLength() const;
 
 private:
     int id;
