@@ -90,13 +90,19 @@ void FileHandler::parseBuildings(XMLElement* buildings, City& city) {
 
     XMLElement* building = buildings->FirstChildElement("Building");
     while (building) {
-        const char* id = building->Attribute("id");
+        int id = building->IntAttribute("id");
         const char* type = building->Attribute("type");
         int capacity;
         const char* position = building->Attribute("position");
 
         if (id && type && building->QueryIntAttribute("capacity", &capacity) == XML_SUCCESS && position) {
-            city.addBuilding(id, type, capacity, position);
+            std::istringstream posStream(position);
+            float x, y;
+            char comma;
+            posStream >> x >> comma >> y;
+
+            Building newBuilding = Building(id, type, capacity, x, y);
+            city.addBuilding(newBuilding);
 
             // Parse human id for the next function
             if (strcmp(type, "Residential") == 0 || strcmp(type, "Commercial") == 0 || strcmp(type, "Industrial") == 0) {
@@ -120,15 +126,15 @@ void FileHandler::parseBuildings(XMLElement* buildings, City& city) {
 }
 
 void FileHandler::parsePerson(XMLElement* person, City& city) {
-    const char* id = person->Attribute("id");
+    int id = person->IntAttribute("id");
     const char* name = person->Attribute("name");
     int age;
-    const char* home_id = person->Attribute("home");
-    const char* work_id = person->Attribute("work");
+    int home_id = person->IntAttribute("home");
+    int work_id = person->IntAttribute("work");
 
-    if (id && name && person->QueryIntAttribute("age", &age) == XML_SUCCESS && home && work) {
-        Building* home = city.getBuilding(home_id);
-        Building* work = city.getBuilding(work_id);
+    if (id && name && person->QueryIntAttribute("age", &age) == XML_SUCCESS && home_id && work_id) {
+        std::shared_ptr<Building> home = city.getBuilding(home_id);
+        std::shared_ptr<Building> work = city.getBuilding(work_id);
         if (!home || !work) {
             std::cerr << "Cannot find home or work for this person." << std::endl;
             return;
@@ -143,11 +149,11 @@ void FileHandler::parsePerson(XMLElement* person, City& city) {
             while (trip) {
                 const char* start_time = trip->Attribute("start");
                 const char* end_time = trip->Attribute("end");
-                const char* start_node_id = trip->Attribute("startNode");
-                const char* end_node_id = trip->Attribute("endNode");
+                int start_node_id = trip->IntAttribute("startNode");
+                int end_node_id = trip->IntAttribute("endNode");
 
-                Node* start_node = city.getNode(start_node_id);
-                Node* end_node = city.getNode(end_node_id);
+                Node* start_node = city.findNode(start_node_id);
+                Node* end_node = city.findNode(end_node_id);
 
                 if (start_time && end_time && start_node && end_node) {
                     Trip trip{start_node, end_node, start_time, end_time};
