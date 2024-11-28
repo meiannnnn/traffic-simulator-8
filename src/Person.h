@@ -2,8 +2,9 @@
 #define PERSON_H
 
 #include <string>
+#include <vector>
 #include "Building.h" // TODO: Test when Building class is implemented.
-#include "Node.h" // TODO: Not planned yet, but this is really important. This is placed here to immplement Trip
+#include "Node.h" 
 
 struct Trip {
     Node* start;
@@ -14,7 +15,7 @@ struct Trip {
 
 class Person {
     public:
-        Person(int id, Building* home, Buidling* work, std::string name, int age);
+        Person(int id, Building* home, Building* work, std::string name, int age);
 
         int getId() const;
         Building* getHome() const;
