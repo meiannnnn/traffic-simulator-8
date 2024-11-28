@@ -1,8 +1,11 @@
 #include "FileHandler.h"
 #include "tinyxml2.h"
 #include <iostream>
+#include <sstream>
 
 // This file uses tinyxml2, so if it does not work for you, it means that you don't have it installed.
+// UPDATE: tinyxml2 is already included in the project
+
 using namespace tinyxml2; // This is to avoid writing tinyxml2::XMLElement every time.
 
 bool FileHandler::ReadXML(const std::string& filePath, City& city) {
@@ -36,13 +39,18 @@ void FileHandler::parseNodes(XMLElement* nodes, City& city) {
 
     XMLElement* node = nodes->FirstChildElement("Node");
     while (node) {
-        const char* id = node->Attribute("id"); 
-        const char* position = node->Attribute("position"); // Currently this is a string in form of "x,y", so we need to develop some method within the City class to covert this into 2 coordinates (maybe int or float) before use.
+        int id = node->IntAttribute("id"); 
+        const char* position = node->Attribute("position"); 
 
-        if (id && position) {
-            city.addNode(id, position); // Not working for now cuz City is not yet implemented.
+        if (position) {
+            std::istringstream posStream(position);
+            float x, y;
+            char comma;
+            posStream >> x >> comma >> y;
+            Node newNode = Node(id, x, y);
+            city.addNode(newNode); // Should be working now
         } else {
-            std::cerr << "Something (or everything) is missing." << std::endl;
+            std::cerr << "Failed to add node." << std::endl;
         }
 
         node = node->NextSiblingElement("Node"); // Switch to the next one immediately after we're done with the current.
@@ -57,13 +65,15 @@ void FileHandler::parseRoads(XMLElement* roads, City& city) {
 
     XMLElement* road = roads->FirstChildElement("Road");
     while (road) {
-        const char* id = road->Attribute("id");
-        const Node* start = road->Attribute("startNode"); // This should points to a node, but it's not working until Node.h and Node.cpp are implemented.
-        const Node* end = road->Attribute("endNode");
-        // "lanes" is not implemented, assuming all roads have 2 lanes with different directions.
+        int id = road->IntAttribute("id");
+        int startNodeId = road->IntAttribute("startNode");
+        int endNodeId = road->IntAttribute("endNode");
 
-        if (id && start && end) {
-            city.addRoad(id, start, end); // Not working for now cuz City is not yet implemented.
+        if (startNodeId && endNodeId) {
+            Node* startNode = city.findNode(startNodeId);
+            Node* endNode = city.findNode(endNodeId);
+            Road newRoad = Road(id, startNode, endNode, 2, 0); // Adjusted to match the constructor
+            city.addRoad(newRoad);
         } else {
             std::cerr << "Something (or everything) is missing." << std::endl;
         }
