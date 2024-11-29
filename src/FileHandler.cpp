@@ -1,8 +1,11 @@
 #include "FileHandler.h"
 #include "tinyxml2.h"
 #include <iostream>
+#include <sstream>
 
 // This file uses tinyxml2, so if it does not work for you, it means that you don't have it installed.
+// UPDATE: tinyxml2 is already included in the project
+
 using namespace tinyxml2; // This is to avoid writing tinyxml2::XMLElement every time.
 
 bool FileHandler::ReadXML(const std::string& filePath, City& city) {
@@ -36,13 +39,18 @@ void FileHandler::parseNodes(XMLElement* nodes, City& city) {
 
     XMLElement* node = nodes->FirstChildElement("Node");
     while (node) {
-        const char* id = node->Attribute("id"); 
-        const char* position = node->Attribute("position"); // Currently this is a string in form of "x,y", so we need to develop some method within the City class to covert this into 2 coordinates (maybe int or float) before use.
+        int id = node->IntAttribute("id"); 
+        const char* position = node->Attribute("position"); 
 
-        if (id && position) {
-            city.addNode(id, position); // Not working for now cuz City is not yet implemented.
+        if (position) {
+            std::istringstream posStream(position);
+            float x, y;
+            char comma;
+            posStream >> x >> comma >> y;
+            Node newNode = Node(id, x, y);
+            city.addNode(newNode); // Should be working now
         } else {
-            std::cerr << "Something (or everything) is missing." << std::endl;
+            std::cerr << "Failed to add node." << std::endl;
         }
 
         node = node->NextSiblingElement("Node"); // Switch to the next one immediately after we're done with the current.
@@ -57,13 +65,15 @@ void FileHandler::parseRoads(XMLElement* roads, City& city) {
 
     XMLElement* road = roads->FirstChildElement("Road");
     while (road) {
-        const char* id = road->Attribute("id");
-        const Node* start = road->Attribute("startNode"); // This should points to a node, but it's not working until Node.h and Node.cpp are implemented.
-        const Node* end = road->Attribute("endNode");
-        // "lanes" is not implemented, assuming all roads have 2 lanes with different directions.
+        int id = road->IntAttribute("id");
+        int startNodeId = road->IntAttribute("startNode");
+        int endNodeId = road->IntAttribute("endNode");
 
-        if (id && start && end) {
-            city.addRoad(id, start, end); // Not working for now cuz City is not yet implemented.
+        if (startNodeId && endNodeId) {
+            Node* startNode = city.findNode(startNodeId);
+            Node* endNode = city.findNode(endNodeId);
+            Road newRoad = Road(id, startNode, endNode, 2, 0); // Adjusted to match the constructor
+            city.addRoad(newRoad);
         } else {
             std::cerr << "Something (or everything) is missing." << std::endl;
         }
@@ -80,13 +90,19 @@ void FileHandler::parseBuildings(XMLElement* buildings, City& city) {
 
     XMLElement* building = buildings->FirstChildElement("Building");
     while (building) {
-        const char* id = building->Attribute("id");
+        int id = building->IntAttribute("id");
         const char* type = building->Attribute("type");
         int capacity;
         const char* position = building->Attribute("position");
 
         if (id && type && building->QueryIntAttribute("capacity", &capacity) == XML_SUCCESS && position) {
-            city.addBuilding(id, type, capacity, position);
+            std::istringstream posStream(position);
+            float x, y;
+            char comma;
+            posStream >> x >> comma >> y;
+
+            Building newBuilding = Building(id, type, capacity, x, y);
+            city.addBuilding(newBuilding);
 
             // Parse human id for the next function
             if (strcmp(type, "Residential") == 0 || strcmp(type, "Commercial") == 0 || strcmp(type, "Industrial") == 0) {
@@ -110,15 +126,15 @@ void FileHandler::parseBuildings(XMLElement* buildings, City& city) {
 }
 
 void FileHandler::parsePerson(XMLElement* person, City& city) {
-    const char* id = person->Attribute("id");
+    int id = person->IntAttribute("id");
     const char* name = person->Attribute("name");
     int age;
-    const char* home_id = person->Attribute("home");
-    const char* work_id = person->Attribute("work");
+    int home_id = person->IntAttribute("home");
+    int work_id = person->IntAttribute("work");
 
-    if (id && name && person->QueryIntAttribute("age", &age) == XML_SUCCESS && home && work) {
-        Building* home = city.getBuilding(home_id);
-        Building* work = city.getBuilding(work_id);
+    if (id && name && person->QueryIntAttribute("age", &age) == XML_SUCCESS && home_id && work_id) {
+        std::shared_ptr<Building> home = city.getBuilding(home_id);
+        std::shared_ptr<Building> work = city.getBuilding(work_id);
         if (!home || !work) {
             std::cerr << "Cannot find home or work for this person." << std::endl;
             return;
@@ -133,11 +149,11 @@ void FileHandler::parsePerson(XMLElement* person, City& city) {
             while (trip) {
                 const char* start_time = trip->Attribute("start");
                 const char* end_time = trip->Attribute("end");
-                const char* start_node_id = trip->Attribute("startNode");
-                const char* end_node_id = trip->Attribute("endNode");
+                int start_node_id = trip->IntAttribute("startNode");
+                int end_node_id = trip->IntAttribute("endNode");
 
-                Node* start_node = city.getNode(start_node_id);
-                Node* end_node = city.getNode(end_node_id);
+                Node* start_node = city.findNode(start_node_id);
+                Node* end_node = city.findNode(end_node_id);
 
                 if (start_time && end_time && start_node && end_node) {
                     Trip trip{start_node, end_node, start_time, end_time};
