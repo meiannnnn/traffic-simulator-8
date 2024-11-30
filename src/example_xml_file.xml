@@ -4,19 +4,19 @@
 
     <Nodes>
 
-        <Node id="n1" position="100,200" />
+        <Node id="1" position="100,200" />
 
-        <Node id="n2" position="150,250" />
+        <Node id="2" position="150,250" />
 
-        <Node id="n3" position="200,300" />
+        <Node id="3" position="200,300" />
 
     </Nodes>
 
     <Roads>
 
-        <Road id="r1", startNode="n1" endNode="n2" lanes="2" />
+        <Road id="r", startNode="1" endNode="2" lanes="2" />
 
-        <Road id="r2", startNode="n2" endNode="n3" lanes="2" />
+        <Road id="2", startNode="2" endNode="3" lanes="2" />
 
     </Roads>
 
