@@ -12,7 +12,7 @@ bool FileHandler::ReadXML(const std::string& filePath, City& city) {
     XMLDocument doc; // Create an empty corpse for the data file.
 
     // Load the data file
-    if (doc.LoadFile(filePath.c_str()) != XML_SUCCESS) {
+    if (doc.LoadFile(filePath.c_str()) != tinyxml2::XML_SUCCESS) {
         std::cerr << "Error loading file." << std::endl;
         return false;
     }
