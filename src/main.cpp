@@ -36,10 +36,14 @@ sf::RectangleShape createLine(const sf::Vector2f& start, const sf::Vector2f& end
     return line;
 }
 
+// Global variable to store the list of pairs of road number and counter
+std::unordered_map<int, int> roadUsageCounter;
+
 // Function to find the shortest route using Dijkstra's algorithm
 std::vector<Node> dijkstra(const std::vector<Node>& nodes, const std::vector<Road>& roads, const Node& startNode, const Node& endNode) {
     std::unordered_map<int, float> distances;
     std::unordered_map<int, Node> previous;
+    std::unordered_map<int, const Road*> previousRoad;
     auto compare = [&](const Node& a, const Node& b) {
         return distances[a.getId()] > distances[b.getId()];
     };
@@ -68,6 +72,7 @@ std::vector<Node> dijkstra(const std::vector<Node>& nodes, const std::vector<Roa
             if (newDist < distances[neighbor.getId()]) {
                 distances[neighbor.getId()] = newDist;
                 previous[neighbor.getId()] = current;
+                previousRoad[neighbor.getId()] = &road;
                 queue.push(neighbor);
             }
         }
@@ -78,11 +83,127 @@ std::vector<Node> dijkstra(const std::vector<Node>& nodes, const std::vector<Roa
     if (previous.find(step.getId()) != previous.end() || step.getId() == startNode.getId()) {
         while (previous.find(step.getId()) != previous.end()) {
             path.push_back(step);
+
+            // Increment the road usage counter
+            if (previousRoad.find(step.getId()) != previousRoad.end()) {
+                int roadId = previousRoad[step.getId()]->getId();
+                roadUsageCounter[roadId]++;
+            }
+
             step = previous[step.getId()];
         }
         std::reverse(path.begin(), path.end());
     }
     return path;
+}
+
+void showBarChart() {
+    sf::RenderWindow chartWindow(sf::VideoMode(800, 600), "Bar Chart");
+
+    float barWidth = 50.0f;
+    float spaceBetweenBars = 20.0f;
+    float chartHeight = 400.0f;
+    float chartBase = 500.0f;
+
+    // Extract road usage data
+    std::vector<std::pair<int, int>> data(roadUsageCounter.begin(), roadUsageCounter.end());
+    std::sort(data.begin(), data.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+
+    // Determine the maximum counter value for scaling
+    int maxCounter = 0;
+    for (const auto& [roadId, count] : roadUsageCounter) {
+        if (count > maxCounter) {
+            maxCounter = count;
+        }
+    }
+
+    // Adjust the bars
+    std::vector<sf::RectangleShape> bars(data.size());
+    for (size_t i = 0; i < data.size(); ++i) {
+        float barHeight = (maxCounter > 0) ? (static_cast<float>(data[i].second) / maxCounter) * chartHeight : 0;
+        bars[i].setSize(sf::Vector2f(barWidth, -barHeight)); // Negative height to draw upwards
+        bars[i].setFillColor(sf::Color::Green);
+        bars[i].setPosition(50 + i * (barWidth + spaceBetweenBars), chartBase);
+    }
+
+    sf::Font font;
+    if (!font.loadFromFile("arial.ttf")) {
+        std::cerr << "Error: Could not load font file." << std::endl;
+        return;
+    }
+
+    // Create x-axis and y-axis labels
+    sf::Text xAxisLabel("Roads", font, 18);
+    xAxisLabel.setFillColor(sf::Color::Black);
+    xAxisLabel.setPosition(400, chartBase + 40);
+
+    sf::Text yAxisLabel("Traffic", font, 18);
+    yAxisLabel.setFillColor(sf::Color::Black);
+    yAxisLabel.setRotation(-90);
+    yAxisLabel.setPosition(10, 300);
+
+    // Create x-axis and y-axis graduations
+    std::vector<sf::RectangleShape> xTicks;
+    std::vector<sf::Text> xTickLabels;
+    for (size_t i = 0; i < data.size(); ++i) {
+        sf::RectangleShape tick(sf::Vector2f(2, 10));
+        tick.setFillColor(sf::Color::Black);
+        tick.setPosition(50 + i * (barWidth + spaceBetweenBars) + barWidth / 2, chartBase + 10);
+        xTicks.push_back(tick);
+
+        sf::Text label(std::to_string(data[i].first), font, 14);
+        label.setFillColor(sf::Color::Black);
+        label.setPosition(50 + i * (barWidth + spaceBetweenBars) + barWidth / 2 - 5, chartBase + 20);
+        xTickLabels.push_back(label);
+    }
+
+    std::vector<sf::RectangleShape> yTicks;
+    std::vector<sf::Text> yTickLabels;
+    int numYTicks = 5;
+    for (int i = 0; i <= numYTicks; ++i) {
+        float tickValue = (maxCounter / static_cast<float>(numYTicks)) * i;
+        float tickYPos = chartBase - ((tickValue / maxCounter) * chartHeight);
+
+        sf::RectangleShape tick(sf::Vector2f(10, 2));
+        tick.setFillColor(sf::Color::Black);
+        tick.setPosition(40, tickYPos);
+        yTicks.push_back(tick);
+
+        sf::Text label(std::to_string(static_cast<int>(tickValue)), font, 14);
+        label.setFillColor(sf::Color::Black);
+        label.setPosition(10, tickYPos - 10);
+        yTickLabels.push_back(label);
+    }
+
+    while (chartWindow.isOpen()) {
+        sf::Event event;
+        while (chartWindow.pollEvent(event)) {
+            if (event.type == sf::Event::Closed) {
+                chartWindow.close();
+            }
+        }
+
+        chartWindow.clear(sf::Color::White); // Set background color to white
+        for (const auto& bar : bars) {
+            chartWindow.draw(bar);
+        }
+        chartWindow.draw(xAxisLabel);
+        chartWindow.draw(yAxisLabel);
+
+        for (const auto& tick : xTicks) {
+            chartWindow.draw(tick);
+        }
+        for (const auto& label : xTickLabels) {
+            chartWindow.draw(label);
+        }
+        for (const auto& tick : yTicks) {
+            chartWindow.draw(tick);
+        }
+        for (const auto& label : yTickLabels) {
+            chartWindow.draw(label);
+        }
+        chartWindow.display();
+    }
 }
 
 int main() {
@@ -280,7 +401,14 @@ int main() {
      indBuildingShape3.setPosition(indBuilding3.getX(), indBuilding3.getY());
      indBuildingShape3.setFillColor(INDUSTRIAL_COLOR);
 
-     std::vector<sf::RectangleShape> roadShapes;
+    std::vector<sf::RectangleShape> roadShapes;
+    std::vector<sf::Text> roadNumbers;
+
+    sf::Font font;
+    if (!font.loadFromFile("arial.ttf")) {
+        return -1;
+    }
+
      // Create road shapes using start and end nodes from the Road objects
     for (const auto& road : city.getRoads()) {
         sf::RectangleShape roadShape = createLine(
@@ -290,6 +418,13 @@ int main() {
             ROAD_COLOR
         );
         roadShapes.emplace_back(roadShape);
+
+        sf::Text roadNumber(std::to_string(road.getId()), font, 10);
+        roadNumber.setFillColor(sf::Color::Red);
+        roadNumber.setPosition(
+            (road.getStartNode().getX()+road.getEndNode().getX())/2,
+            (road.getStartNode().getY()+road.getEndNode().getY())/2);
+        roadNumbers.emplace_back(roadNumber);
     }
 
     // Generate cars
@@ -304,6 +439,48 @@ int main() {
         float departingTime = 5+i;
         Node startNode = node9; // Example start node residentialBuilding
         Node endNode = node16; // Example end node commercialBuilding
+
+        std::vector<Node> shortestRoute = dijkstra(city.getNodes(), city.getRoads(), startNode, endNode);
+        cars.emplace_back(speed, departingTime, shortestRoute);
+
+        sf::CircleShape carShape(5);
+        carShape.setFillColor(sf::Color::Red);
+        carShapes.push_back(carShape);
+    }
+
+    for (int i = 0; i < 5; ++i) {
+        float speed = 0.5;
+        float departingTime = 5+i;
+        Node startNode = node9; // Example start node residentialBuilding
+        Node endNode = node21; // Example end node industrialBuilding
+
+        std::vector<Node> shortestRoute = dijkstra(city.getNodes(), city.getRoads(), startNode, endNode);
+        cars.emplace_back(speed, departingTime, shortestRoute);
+
+        sf::CircleShape carShape(5);
+        carShape.setFillColor(sf::Color::Red);
+        carShapes.push_back(carShape);
+    }
+
+    for (int i = 0; i < 5; ++i) {
+        float speed = 0.5;
+        float departingTime = 5+i;
+        Node startNode = node9; // Example start node residentialBuilding
+        Node endNode = node22; // Example end node industrialBuilding
+
+        std::vector<Node> shortestRoute = dijkstra(city.getNodes(), city.getRoads(), startNode, endNode);
+        cars.emplace_back(speed, departingTime, shortestRoute);
+
+        sf::CircleShape carShape(5);
+        carShape.setFillColor(sf::Color::Red);
+        carShapes.push_back(carShape);
+    }
+
+    for (int i = 0; i < 5; ++i) {
+        float speed = 0.5;
+        float departingTime = 5+i;
+        Node startNode = node9; // Example start node residentialBuilding
+        Node endNode = node10; // Example end node industrialBuilding
 
         std::vector<Node> shortestRoute = dijkstra(city.getNodes(), city.getRoads(), startNode, endNode);
         cars.emplace_back(speed, departingTime, shortestRoute);
@@ -335,6 +512,10 @@ int main() {
             window.draw(roadShape);
         }
 
+        for (const auto& roadNumber : roadNumbers) {
+            window.draw(roadNumber);
+        }
+
         window.draw(resBuildingShape);
         window.draw(comBuildingShape);
         window.draw(indBuildingShape1);
@@ -345,6 +526,23 @@ int main() {
             window.draw(carShape);
         }
 
+         sf::RectangleShape button(sf::Vector2f(200, 50));
+        button.setFillColor(sf::Color(128, 128, 128)); // Set button color to grey
+        button.setPosition(600, 550);
+        sf::Text buttonText("Show bar chart", font, 20);
+        buttonText.setFillColor(sf::Color::White);
+        buttonText.setPosition(620, 565);
+        window.draw(button);
+        window.draw(buttonText);
+        if (event.type == sf::Event::MouseButtonPressed) {
+            if (event.mouseButton.button == sf::Mouse::Left) {
+                sf::Vector2i mousePosition = sf::Mouse::getPosition(window);
+                if (button.getGlobalBounds().contains(static_cast<sf::Vector2f>(mousePosition))) {
+                    showBarChart();
+                }
+            }
+        }
+            
         window.display();
     }
 
